@@ -122,17 +122,17 @@ Open it directly: <https://andyang1090.github.io/power-platform-toolbox/odata-fi
 
   Click or drop a `.csv` file. It is read as UTF-8, and the selected file name is shown. A read failure or an empty file shows an error.
 
-- 带 `ListSchema=` 或 `<Field` 的架构 CSV 会读取字段 XML。`Computed` 字段略过。显示名优先用 `DisplayName`，否则用 `Title`，内部名用 `Name`。第二行有列标题时只保留这些列，XML 里没有的列用列名本身；没有第二行时使用全部可映射字段。
+- 带 `ListSchema=` 或 `<Field` 的架构 CSV 会读取字段 XML。`Computed` 字段略过。显示名优先用 `DisplayName`，否则用 `Title`，内部名用 `Name`。第二行有列标题时只保留这些列。XML 里没有的列，若是 SharePoint 内置系统列的显示名，则改用内部名：修改时间 / Modified → Modified，创建时间 / Created → Created，创建者 / Created By / Author → Author，修改者 / Modified By / Editor → Editor，内容类型 / Content Type → ContentType，附件 / Attachments。其余不在 XML 中的列仍用列名本身。没有第二行时使用全部可映射字段。
 
-  A schema CSV containing `ListSchema=` or `<Field` is read from its Field XML. `Computed` fields are skipped. The display name is `DisplayName`, or `Title` when that is absent, and the internal name is `Name`. When the second line lists column headers, only those columns are kept, and a column missing from the XML uses its own name. With no second line, every mappable field is used.
+  A schema CSV containing `ListSchema=` or `<Field` is read from its Field XML. `Computed` fields are skipped. The display name is `DisplayName`, or `Title` when that is absent, and the internal name is `Name`. When the second line lists column headers, only those columns are kept. A column missing from the XML is mapped to a built-in SharePoint internal name when its header is a known system display name: 修改时间 / Modified → Modified, 创建时间 / Created → Created, 创建者 / Created By / Author → Author, 修改者 / Modified By / Editor → Editor, 内容类型 / Content Type → ContentType, and 附件 / Attachments → Attachments. Any other column missing from the XML keeps its own name. With no second line, every mappable field is used.
 
-- 普通 CSV 用第一行做显示名。第二行对应单元格若有内部名，且不含空格，就用该内部名。单元格为空或含空格时，从显示名里去掉字母、数字和下划线以外的字符；去掉后若为空，仍用原来的显示名。
+- 普通 CSV 用第一行做显示名。第二行对应单元格若有内部名，且不含空格，就用该内部名。单元格为空或含空格时，先按上面的内置系统列显示名解析；解析不到时，从显示名里去掉字母、数字和下划线以外的字符；去掉后若为空，仍用原来的显示名。
 
-  A plain CSV uses the first row as display names. A second-row cell is used as the internal name when it has a value and contains no space. An empty cell, or a cell that contains a space, keeps the display name with every character outside letters, digits, and underscore removed. If that leaves nothing, the original display name is kept.
+  A plain CSV uses the first row as display names. A second-row cell is used as the internal name when it has a value and contains no space. An empty cell, or a cell that contains a space, is resolved as one of the built-in system columns above when the display name matches. Otherwise the display name keeps only letters, digits, and underscores. If that leaves nothing, the original display name is kept.
 
-- 内部名会再按 OData 规则处理：已经以 `OData_` 开头的保持不变；`id` 写成 `ID`；不含 `_xHHHH_` 的纯英文标识符保持不变；中文名和其他 `_xHHHH_` 编码名加上 `OData_` 前缀。映射结果显示为只读 JSON。
+- 内部名会再按 OData 规则处理：已经以 `OData_` 开头的保持不变；`id` 写成 `ID`；上面的内置系统列内部名保持不变，不加前缀；不含 `_xHHHH_` 的纯英文标识符保持不变；中文内部名和其他 `_xHHHH_` 编码名加上 `OData_` 前缀。映射结果显示为只读 JSON。
 
-  Internal names then follow the OData rule: a name that already starts with `OData_` stays unchanged, `id` becomes `ID`, a pure English identifier with no `_xHHHH_` encoding stays unchanged, and a Chinese name or other `_xHHHH_` encoded name receives an `OData_` prefix. The mapping is shown as read-only JSON.
+  Internal names then follow the OData rule: a name that already starts with `OData_` stays unchanged, `id` becomes `ID`, the built-in system internal names above stay unchanged and are not prefixed, a pure English identifier with no `_xHHHH_` encoding stays unchanged, and a Chinese internal name or other `_xHHHH_` encoded name receives an `OData_` prefix. The mapping is shown as read-only JSON.
 
 - 「填入示例」用当前语言的借用记录生成一条带 `ListSchema` 的 CSV 并解析。中文等非英文标识符会先编成 `_xHHHH_` 再加 `OData_`。「清空输入」会清掉文件、映射、条件和表达式，并把组合方式设回 AND。重新解析 CSV 会按新字段重开一条条件。
 
