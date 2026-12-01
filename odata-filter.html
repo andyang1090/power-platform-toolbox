@@ -325,7 +325,7 @@
 <a class="toolbox-back" href="./index.html">← Power Platform Toolbox</a>
     <div class="header">
         <h1 data-i18n="odata.title">Power Automate OData 筛选公式生成器</h1>
-        <p data-i18n="odata.subtitle">支持解析 CSV 第一行 Schema XML，自动提取字段名称映射并生成 SharePoint / Dataverse [获取项] 的 OData $filter 查询。中文内部名及 _xHHHH_ 编码名会自动加上 OData_ 前缀。</p>
+        <p data-i18n="odata.subtitle">支持解析 CSV 第一行 Schema XML，自动提取字段名称映射并生成 SharePoint / Dataverse [获取项] 的 OData $filter 查询。中文内部名及 _xHHHH_ 编码名会自动加上 OData_ 前缀。内置系统列（修改时间、创建时间、创建者、修改者、内容类型、附件）使用原内部名，不加前缀。</p>
     </div>
 
     <!-- 1. CSV 上传解析与 JSON 显示 -->
@@ -396,6 +396,35 @@
 <script>
     let fieldMapping = {};
 
+    // Display names of SharePoint built-in columns. These often appear in a list
+    // CSV header but are omitted from the custom Schema XML. They must resolve to
+    // the real internal name before the OData_ prefix rule runs. Keys are
+    // case-insensitive; whitespace is collapsed.
+    const SHAREPOINT_SYSTEM_FIELDS = {
+        'modified': 'Modified',
+        '修改时间': 'Modified',
+        'created': 'Created',
+        '创建时间': 'Created',
+        'author': 'Author',
+        'created by': 'Author',
+        '创建者': 'Author',
+        'editor': 'Editor',
+        'modified by': 'Editor',
+        '修改者': 'Editor',
+        'contenttype': 'ContentType',
+        'content type': 'ContentType',
+        '内容类型': 'ContentType',
+        'attachments': 'Attachments',
+        '附件': 'Attachments'
+    };
+
+    function sharePointSystemFieldName(name) {
+        if (name == null) return '';
+        const key = String(name).replace(/\s+/g, ' ').trim().toLowerCase();
+        if (!key) return '';
+        return SHAREPOINT_SYSTEM_FIELDS[key] || '';
+    }
+
     function toODataFieldName(internalName) {
         if (!internalName) return '';
         if (/^OData_/i.test(internalName)) return internalName;
@@ -465,7 +494,10 @@
 
             if (validColumns.length > 0) {
                 validColumns.forEach(colName => {
-                    fieldMapping[colName] = tempXmlMap[colName] || colName;
+                    // Schema XML wins. A header that is not in the XML is a
+                    // built-in system column when its display name is known;
+                    // otherwise the header itself is used as the internal name.
+                    fieldMapping[colName] = tempXmlMap[colName] || sharePointSystemFieldName(colName) || colName;
                 });
             } else {
                 fieldMapping = tempXmlMap;
@@ -496,7 +528,10 @@
                 let odataName = secondLine[index] ? secondLine[index].replace(/^"|"$/g, '') : '';
 
                 if (!odataName || odataName.includes(' ')) {
-                    odataName = rawHeader.replace(/[^a-zA-Z0-9_]/g, '');
+                    // Resolve system display names before stripping spaces, so
+                    // "Created By" does not collapse to the custom name CreatedBy.
+                    const systemName = sharePointSystemFieldName(odataName) || sharePointSystemFieldName(rawHeader);
+                    odataName = systemName || rawHeader.replace(/[^a-zA-Z0-9_]/g, '');
                 }
                 if (rawHeader) {
                     fieldMapping[rawHeader] = odataName || rawHeader;
