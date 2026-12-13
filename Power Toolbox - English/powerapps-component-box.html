@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Apps Component Library</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta http-equiv="refresh" content="0;url=../powerapps-component-box.html?lang=en">
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  if (!params.get('lang')) params.set('lang', 'en');
+  location.replace('../powerapps-component-box.html?' + params.toString() + (location.hash || ''));
+})();
+</script>
+</head>
+<body>
+<p><a href="../powerapps-component-box.html?lang=en">Power Apps Component Library</a></p>
+</body>
+</html>

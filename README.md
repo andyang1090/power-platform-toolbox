@@ -14,9 +14,9 @@ Append `?lang=zh` for Chinese or `?lang=en` for English, for example <https://an
 
 ## 全站功能 / Site-wide features
 
-首页列出五个工具，并提供「下载完整项目」按钮。每个页面顶部靠右有「中 / EN」切换，工具页有返回首页的链接。输入和生成都在浏览器本地完成。
+首页列出七个工具，并提供「下载完整项目」按钮。每个页面顶部靠右有「中 / EN」切换，工具页有返回首页的链接。输入和生成都在浏览器本地完成。
 
-The homepage lists the five tools and includes a Download full project button. Every page has a 中 / EN switch at the top right, and each tool page links back to the homepage. Input and generation stay in the browser.
+The homepage lists the seven tools and includes a Download full project button. Every page has a 中 / EN switch at the top right, and each tool page links back to the homepage. Input and generation stay in the browser.
 
 - 每个页面顶部都有「中 / EN」切换。选择会写入浏览器 localStorage，键名是 `power-toolbox-lang`。
 
@@ -331,6 +331,26 @@ Open it directly: <https://andyang1090.github.io/power-platform-toolbox/list-csv
 - 页面里的导入说明写明：用「新建列表 → 从 CSV」上传下载的文件；首行是 ListSchema，不要用 Excel 重新另存；文件只有列架构和标题，没有数据行；导入结果以租户为准，建好后可在列设置里核对内部名；这个文件用来新建列表，不用于修改已有列表的内部名；查阅、人员等依赖站点的字段在建表后添加。
 
   The import notes on the page say to upload the downloaded file with New list → From CSV, to keep the ListSchema line by not resaving the CSV in Excel, and that the file contains only the column schema and headers. They also say the import result depends on the tenant, that internal names can be checked in the column settings afterward, that the file creates a new list rather than changing internal names on an existing list, and that site-dependent fields such as Lookup and Person are added after the list exists.
+
+## SVG 代码库 / SVG Library
+
+保存和查阅 SVG 文档。每条记录保留 SVG 图像、双引号换成单引号后的代码、原始代码，以及可选的源网页地址。数据保存在浏览器本地。
+
+Save and review SVG documents. Each record keeps the rendered SVG, the code with double quotes changed to single quotes, the original code, and an optional source page. Data stays in the browser.
+
+直接打开：<https://andyang1090.github.io/power-platform-toolbox/svg-box.html>
+
+Open it directly: <https://andyang1090.github.io/power-platform-toolbox/svg-box.html>
+
+## Power Apps 组件库 / Power Apps Component Library
+
+保存 Power Apps 组件 YAML。每条记录包含 Name、YAML、Note 和 IMG（截图）。YAML 直接保存，可一键复制。数据保存在浏览器本地。
+
+Save Power Apps component YAML. Each record has Name, YAML, Note, and IMG. YAML is stored as entered and can be copied in one click. Data stays in the browser.
+
+直接打开：<https://andyang1090.github.io/power-platform-toolbox/powerapps-component-box.html>
+
+Open it directly: <https://andyang1090.github.io/power-platform-toolbox/powerapps-component-box.html>
 
 ## 下载并在本地打开 / Download and open locally
 
