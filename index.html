@@ -190,6 +190,23 @@
             color: var(--text-sub);
         }
 
+        @media (min-width: 1100px) {
+            body { padding: 28px 36px 24px; }
+            .container { max-width: 1560px; }
+            .header { margin-bottom: 18px; }
+            .header h1 { font-size: 24px; margin-bottom: 4px; }
+            .header h1 img { width: 30px; height: 30px; }
+            .download-project { margin-top: 10px; min-height: 34px; padding: 6px 14px; }
+            .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+            .card { padding: 16px 16px 14px; }
+            .card-icon { width: 36px; height: 36px; margin-bottom: 10px; border-radius: 8px; }
+            .card-icon svg { width: 20px; height: 20px; }
+            .card-title { font-size: 16px; margin-bottom: 4px; }
+            .card-desc { font-size: 13px; line-height: 1.45; margin-bottom: 12px; }
+            .card-action { font-size: 13px; }
+            footer { margin-top: 22px; }
+        }
+
         @media (max-width: 1023px) {
             body { padding: 28px 16px; }
             .container { width: 100%; max-width: 100%; }
