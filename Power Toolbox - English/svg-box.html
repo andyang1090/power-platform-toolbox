@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG Library</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta http-equiv="refresh" content="0;url=../svg-box.html?lang=en">
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  if (!params.get('lang')) params.set('lang', 'en');
+  location.replace('../svg-box.html?' + params.toString() + (location.hash || ''));
+})();
+</script>
+</head>
+<body>
+<p><a href="../svg-box.html?lang=en">SVG Library</a></p>
+</body>
+</html>

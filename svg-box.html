@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG 代码库</title>
+<style>
+
+  :root {
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --line: #e6e8ef;
+    --line-strong: #d6d9e3;
+    --text: #161a26;
+    --text-2: #3b4254;
+    --muted: #6b7385;
+    --accent: #4f46e5;
+    --accent-2: #4338ca;
+    --accent-soft: #eef0fe;
+    --accent-ring: rgba(79, 70, 229, .16);
+    --danger: #c2413a;
+    --danger-soft: #fdf1f0;
+    --danger-line: #f4d2cf;
+    --ok: #15803d;
+    --ok-soft: #ecf8f0;
+    --code-bg: #f7f8fb;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px -12px rgba(16, 24, 40, .12);
+    --shadow-lg: 0 24px 60px -20px rgba(16, 24, 40, .35), 0 4px 12px rgba(16, 24, 40, .08);
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --page-inset: 64px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; height: 100%; }
+  body {
+    margin: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    background:
+      radial-gradient(900px 380px at 12% -10%, rgba(79, 70, 229, .09), transparent 60%),
+      radial-gradient(700px 320px at 95% -5%, rgba(14, 165, 233, .07), transparent 60%),
+      var(--bg);
+    background-repeat: no-repeat;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  header {
+    flex: none;
+    background: rgba(255, 255, 255, .72);
+    -webkit-backdrop-filter: saturate(160%) blur(12px);
+    backdrop-filter: saturate(160%) blur(12px);
+    border-bottom: 1px solid var(--line);
+    padding: 20px var(--page-inset);
+  }
+  .header-inner { max-width: none; margin: 0; display: flex; align-items: center; gap: 14px; }
+  .brand-mark {
+    flex: 0 0 auto;
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    background: linear-gradient(135deg, #6366f1, #4f46e5 55%, #4338ca);
+    box-shadow: 0 6px 16px -6px rgba(79, 70, 229, .55), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .brand-mark svg { width: 22px; height: 22px; display: block; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
+  header p { margin: 3px 0 0; font-size: 13px; color: var(--muted); max-width: 820px; }
+  main {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 16px var(--page-inset);
+    display: grid;
+    grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+    grid-template-areas: "library compose";
+    gap: 16px;
+    overflow: hidden;
+  }
+  .panel.compose {
+    grid-area: compose;
+    margin-bottom: 0;
+    min-width: 0;
+    min-height: 0;
+  }
+  .panel.library {
+    grid-area: library;
+    margin-bottom: 0;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel.library .toolbar { flex: 0 0 auto; }
+  .panel.library .list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .grow { flex: 1 1 420px; min-width: 280px; }
+  label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin-bottom: 7px;
+    letter-spacing: .005em;
+  }
+  input[type="text"], textarea, input[type="search"] {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: inherit;
+    color: var(--text);
+    background: #fff;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+  }
+  input::placeholder, textarea::placeholder { color: #a0a6b5; }
+  input[type="text"]:hover, textarea:hover, input[type="search"]:hover { border-color: #c3c7d4; }
+  input[type="text"]:focus, textarea:focus, input[type="search"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-ring);
+  }
+  input[type="search"] {
+    padding-left: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7385' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 13px center;
+  }
+  input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
+  textarea {
+    min-height: 96px;
+    resize: vertical;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    background: #fcfcfe;
+    tab-size: 4;
+  }
+  textarea:focus { background: #fff; }
+  .field-gap { margin-top: 8px; }
+  .preview {
+    min-height: 120px;
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 14px;
+    background-color: #fafbfe;
+    background-image:
+      linear-gradient(45deg, #eef0f6 25%, transparent 25%),
+      linear-gradient(-45deg, #eef0f6 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #eef0f6 75%),
+      linear-gradient(-45deg, transparent 75%, #eef0f6 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow: auto;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+  }
+  .preview.dragover, .preview:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-ring);
+    background-color: var(--accent-soft);
+  }
+  .preview img { max-width: 100%; max-height: 260px; border-radius: 8px; box-shadow: 0 4px 16px -6px rgba(16,24,40,.25); }
+  .preview .empty { color: var(--muted); font-size: 13px; text-align: center; max-width: 320px; line-height: 1.6; }
+  .thumb .empty { color: var(--muted); font-size: 12px; text-align: center; }
+  .img-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .img-actions button { padding: 7px 12px; font-size: 13px; }
+  .img-info { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; align-items: center; padding-top: 10px; border-top: 1px solid var(--line); }
+  button {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    white-space: nowrap;
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .08), inset 0 1px 0 rgba(255,255,255,.12);
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .05s ease;
+  }
+  button:hover { background: var(--accent-2); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent-ring); }
+  button.secondary {
+    background: #fff;
+    color: var(--text-2);
+    border-color: var(--line-strong);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  }
+  button.secondary:hover { background: #f6f7fb; border-color: #c3c7d4; color: var(--text); }
+  button.danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: var(--danger-line);
+    box-shadow: none;
+  }
+  button.danger:hover { background: #fbe4e2; border-color: #ebb9b5; }
+  button.danger:focus-visible { box-shadow: 0 0 0 4px rgba(194, 65, 58, .16); }
+  .status { font-size: 13px; color: var(--muted); margin-left: 4px; }
+  .status.ok, .status.err { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-weight: 500; }
+  .status.ok { color: var(--ok); background: var(--ok-soft); }
+  .status.err { color: var(--danger); background: var(--danger-soft); }
+  .status:empty { display: none; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .toolbar input[type="search"] { max-width: 340px; flex: 1 1 240px; }
+  .toolbar button { padding: 9px 14px; font-size: 13.5px; }
+  .count {
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    margin-left: auto;
+    background: #f3f4f8;
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .list { overflow-x: auto; margin: 0 -8px; padding: 0 8px; }
+  table.records { width: 100%; border-collapse: separate; border-spacing: 0; }
+  table.records th, table.records td {
+    padding: 12px 12px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  table.records th {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    background: #f7f8fb;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding-top: 10px; padding-bottom: 10px;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  table.records th:first-child { border-left: 1px solid var(--line); border-radius: 10px 0 0 10px; }
+  table.records th:last-child { border-right: 1px solid var(--line); border-radius: 0 10px 10px 0; }
+  table.records td { border-bottom: 1px solid var(--line); }
+  table.records tbody tr { cursor: pointer; transition: background-color .12s ease; }
+  table.records tbody tr:hover td { background: #f8f8fe; }
+  table.records tbody tr:focus-visible { outline: none; }
+  table.records tbody tr:focus-visible td { background: var(--accent-soft); }
+  table.records tbody tr:last-child td { border-bottom: 0; }
+  .code-cell { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .code-cell button { flex: 0 0 auto; padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+  .snippet {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-2);
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 5px 8px;
+  }
+  .note-snippet {
+    display: block;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .name-cell { font-weight: 650; min-width: 120px; color: var(--text); }
+  .time { color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .thumb {
+    width: 96px;
+    height: 64px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fafbfe;
+    overflow: hidden;
+  }
+  .thumb img { max-height: 60px; max-width: 92px; object-fit: contain; }
+  .detail {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 20, 32, .5);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 20;
+  }
+  .detail.open { display: flex; }
+  .detail-card {
+    background: #fff;
+    border: 1px solid rgba(255,255,255,.6);
+    border-radius: 20px;
+    width: min(1040px, 100%);
+    max-height: 90vh;
+    overflow: auto;
+    padding: 0 24px 24px;
+    box-shadow: var(--shadow-lg);
+    animation: dlg-in .18s ease-out;
+  }
+  @keyframes dlg-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+  .detail-head {
+    display: flex; justify-content: space-between; gap: 12px; align-items: center;
+    position: sticky; top: 0; z-index: 2;
+    margin: 0 -24px 20px;
+    padding: 16px 24px;
+    background: rgba(255,255,255,.92);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .detail-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+  .detail-head .head-actions { display: flex; gap: 8px; }
+  .detail-head button { padding: 7px 13px; font-size: 13px; }
+  .detail .preview { min-height: 160px; margin: 8px 0 12px; }
+  .detail .preview img { max-height: 320px; }
+  .detail pre { max-height: 420px; }
+  .block { margin-bottom: 16px; }
+  .block h3, .field h3, .source-block h3 {
+    margin: 0 0 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+  }
+  .block h3 button, .field h3 button, .source-block h3 button { padding: 5px 11px; font-size: 12.5px; border-radius: 8px; }
+  pre {
+    margin: 0;
+    max-height: 180px;
+    overflow: auto;
+    background: #f8f9fc;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text-2);
+    white-space: pre;
+    tab-size: 4;
+  }
+  pre.note { white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 14px; color: var(--text); max-height: 240px; background: #fff; }
+  pre::-webkit-scrollbar, .preview::-webkit-scrollbar, .list::-webkit-scrollbar, .detail-card::-webkit-scrollbar { width: 10px; height: 10px; }
+  pre::-webkit-scrollbar-thumb, .preview::-webkit-scrollbar-thumb, .list::-webkit-scrollbar-thumb, .detail-card::-webkit-scrollbar-thumb { background: #d3d7e2; border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+  .empty-list {
+    color: var(--muted);
+    text-align: center;
+    padding: 44px 16px;
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 14px;
+    background: #fafbfe;
+    font-size: 14px;
+  }
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(8, 10, 18, .85);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    display: none;
+    align-items: center; justify-content: center; z-index: 30; cursor: zoom-out; padding: 20px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  /* SVG library specifics */
+  .addr {
+    display: inline-block;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  a.addr { color: var(--accent); text-decoration: none; font-weight: 500; }
+  a.addr:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .source-block { margin: 0 0 16px; }
+  .full-addr {
+    margin: 0;
+    background: #f8f9fc;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    word-break: break-all;
+  }
+  .full-addr a { color: var(--accent); text-decoration: none; }
+  .full-addr a:hover { text-decoration: underline; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px; }
+  .fields pre { max-height: 300px; white-space: pre-wrap; word-break: break-all; }
+  td .thumb + .time { margin-top: 6px; font-weight: 600; color: var(--text-2); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row-ops { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
+  .row-ops button { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+  .detail-head .head-actions { display: flex; gap: 8px; }
+  .detail-head button { padding: 7px 13px; font-size: 13px; }
+  .detail-edit label { margin-top: 12px; }
+  .detail-edit label:first-child { margin-top: 0; }
+  .detail-edit textarea { min-height: 140px; }
+  .detail-edit .preview { min-height: 120px; margin: 8px 0 0; }
+  .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .edit-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0 -24px; padding: 14px 0 18px; border-top: 1px solid var(--line); position: sticky; bottom: 0; z-index: 2; background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .edit-hint { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+  @media (max-width: 960px) {
+    html, body { height: auto; overflow: auto; }
+    body { display: block; }
+    header { padding: 20px 24px; }
+    main {
+      display: block;
+      height: auto;
+      overflow: visible;
+      padding: 16px 24px 32px;
+    }
+    .panel.compose,
+    .panel.library {
+      display: block;
+      overflow: visible;
+      margin-bottom: 14px;
+      min-height: auto;
+    }
+    .panel.library .list {
+      flex: none;
+      overflow-x: auto;
+      overflow-y: visible;
+    }
+  }
+  @media (max-width: 760px) {
+    .edit-grid { grid-template-columns: 1fr; }
+    .grow { min-width: 0; }
+    .fields { grid-template-columns: 1fr; }
+    main { padding: 18px 14px 32px; }
+    .panel { padding: 18px 16px; }
+    header { padding: 16px; }
+    .detail { padding: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+<div class="header-inner">
+  <div class="brand-mark" aria-hidden="true"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='18' rx='4'/><circle cx='8.5' cy='8.5' r='1.6'/><path d='M21 15.5 16.5 11 6 21'/></svg></div>
+  <div>
+  <h1>SVG 代码库</h1>
+  <p>这是你的 SVG 文档库。每条记录保留：SVG 图像、双引号换成单引号后的代码、原始代码，以及可选的源网页地址。库文件由助手保存在本地，打开本页即可查阅。</p>
+  </div>
+</div>
+</header>
+<main>
+  <section class="panel compose">
+    <div class="row">
+      <div class="grow">
+        <label for="name">名称（可选，方便查阅）</label>
+        <input id="name" type="text" placeholder="例如：下载图标">
+        <label for="sourceUrl" style="margin-top:10px">源网页地址（可选，方便以后找到这条记录）</label>
+        <input id="sourceUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="例如：https://example.com/icons">
+        <label for="svgInput" style="margin-top:10px">SVG 代码</label>
+        <textarea id="svgInput" placeholder="把 &lt;svg&gt; ... &lt;/svg&gt; 粘贴到这里"></textarea>
+      </div>
+      <div class="grow">
+        <label>SVG 图像预览</label>
+        <div class="preview" id="livePreview"><span class="empty">输入后在这里显示图像</span></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="saveBtn" type="button">保存</button>
+      <button id="clearBtn" class="secondary" type="button">清空输入</button>
+      <span id="status" class="status"></span>
+    </div>
+  </section>
+
+  <section class="panel library">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="搜索名称、源网页地址或代码">
+      <button id="exportBtn" class="secondary" type="button">导出备份</button>
+      <button id="importBtn" class="secondary" type="button">导入备份</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<div class="detail" id="detail" hidden>
+  <div class="detail-card" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="detail-head">
+      <h2 id="detailTitle">详情</h2>
+      <div class="head-actions">
+        <button type="button" id="detailEdit">编辑</button>
+        <button type="button" class="secondary" id="detailClose">关闭</button>
+      </div>
+    </div>
+    <div id="detailView">
+    <label>SVG 图像</label>
+    <div class="preview" id="detailPreview"></div>
+    <div id="detailSource"></div>
+    <div class="fields" id="detailFields"></div>
+    </div>
+    <div id="detailEditBody" class="detail-edit" hidden></div>
+  </div>
+</div>
+
+<script type="application/json" id="library-data">[]</script>
+<script>
+(function () {
+  var KEY = "svg-library-records-v1";
+  var input = document.getElementById("svgInput");
+  var nameInput = document.getElementById("name");
+  var sourceInput = document.getElementById("sourceUrl");
+  var livePreview = document.getElementById("livePreview");
+  var statusEl = document.getElementById("status");
+  var listEl = document.getElementById("list");
+  var searchEl = document.getElementById("search");
+  var countEl = document.getElementById("count");
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text || "";
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function embedded() {
+    try {
+      var el = document.getElementById("library-data");
+      var data = el ? JSON.parse(el.textContent || "[]") : [];
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function load() {
+    var base = embedded();
+    try {
+      var raw = localStorage.getItem(KEY);
+      var extra = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(extra)) extra = [];
+      var seen = {};
+      var out = [];
+      base.concat(extra).forEach(function (r) {
+        if (!r || !r.id || seen[r.id]) return;
+        seen[r.id] = true;
+        out.push(r);
+      });
+      return out;
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function saveAll(records) {
+    localStorage.setItem(KEY, JSON.stringify(records));
+  }
+
+  function extractSvg(text) {
+    var s = String(text || "").trim();
+    var start = s.search(/<svg[\s>]/i);
+    var end = s.toLowerCase().lastIndexOf("</svg>");
+    if (start < 0 || end < 0 || end < start) return "";
+    return s.slice(start, end + 6);
+  }
+
+  function toSingleQuotes(code) {
+    return code.replace(/"/g, "'");
+  }
+
+  function sanitizeSvg(code) {
+    var doc = new DOMParser().parseFromString(code, "image/svg+xml");
+    if (doc.querySelector("parsererror")) return "";
+    var svg = doc.documentElement;
+    if (!svg || svg.nodeName.toLowerCase() !== "svg") return "";
+    var banned = svg.querySelectorAll("script, foreignObject");
+    for (var i = 0; i < banned.length; i++) banned[i].remove();
+    var all = svg.querySelectorAll("*");
+    var nodes = [svg];
+    for (var j = 0; j < all.length; j++) nodes.push(all[j]);
+    for (var n = 0; n < nodes.length; n++) {
+      var attrs = Array.prototype.slice.call(nodes[n].attributes || []);
+      for (var a = 0; a < attrs.length; a++) {
+        var name = attrs[a].name;
+        var value = attrs[a].value || "";
+        if (/^on/i.test(name)) nodes[n].removeAttribute(name);
+        if ((name === "href" || name === "xlink:href") && /^\s*javascript:/i.test(value)) {
+          nodes[n].removeAttribute(name);
+        }
+      }
+    }
+    return new XMLSerializer().serializeToString(svg);
+  }
+
+  function svgDataUrl(code) {
+    var clean = sanitizeSvg(code);
+    if (!clean) return "";
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(clean);
+  }
+
+  function renderPreview(el, code) {
+    el.textContent = "";
+    var url = svgDataUrl(code);
+    if (!code) {
+      var empty = document.createElement("span");
+      empty.className = "empty";
+      empty.textContent = el.id === "livePreview" ? "输入后在这里显示图像" : "无法显示";
+      el.appendChild(empty);
+      return;
+    }
+    if (!url) {
+      var bad = document.createElement("span");
+      bad.className = "empty";
+      bad.textContent = "不是有效的 SVG";
+      el.appendChild(bad);
+      return;
+    }
+    var img = document.createElement("img");
+    img.alt = "SVG 预览";
+    img.src = url;
+    el.appendChild(img);
+  }
+
+  function formatTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    function p(n) { return n < 10 ? "0" + n : String(n); }
+    var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
+    var map = {};
+    parts.forEach(function (x) { map[x.type] = x.value; });
+    return map.year + "-" + map.month + "-" + map.day + " " + map.hour + ":" + map.minute;
+  }
+
+  function copyText(text, btn) {
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = "已复制";
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+  }
+
+  var detail = document.getElementById("detail");
+  var detailTitle = document.getElementById("detailTitle");
+  var detailPreview = document.getElementById("detailPreview");
+  var detailFields = document.getElementById("detailFields");
+  var detailView = document.getElementById("detailView");
+  var detailEditBody = document.getElementById("detailEditBody");
+  var detailEditBtn = document.getElementById("detailEdit");
+  var currentDetailId = null;
+  var detailEditing = false;
+
+  function snippet(code) {
+    var one = String(code || "").replace(/\s+/g, " ").trim();
+    return one.length > 42 ? one.slice(0, 42) + "…" : one;
+  }
+
+  function sourceText(record) {
+    return String(record && record.sourceUrl || "").trim();
+  }
+
+  function sourceHref(value) {
+    var text = String(value || "").trim();
+    if (!text) return "";
+    var candidate = /^www\./i.test(text) ? "https://" + text : text;
+    if (!/^https?:\/\//i.test(candidate)) return "";
+    try {
+      var url = new URL(candidate);
+      if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+      return url.href;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function findRecord(id) {
+    return load().filter(function (x) { return x.id === id; })[0] || null;
+  }
+
+  function openDetail(r, startEdit) {
+    currentDetailId = r.id;
+    if (startEdit) {
+      openEdit(r);
+      return;
+    }
+    detailEditing = false;
+    detailView.hidden = false;
+    detailEditBody.hidden = true;
+    detailEditBody.textContent = "";
+    detailEditBtn.style.display = "";
+    detailTitle.textContent = r.name || "未命名 SVG";
+    renderPreview(detailPreview, r.original);
+    renderSourceDetail(sourceText(r));
+    detailFields.textContent = "";
+    detailFields.appendChild(codeField("双引号换成单引号后的代码", r.singleQuoted));
+    detailFields.appendChild(codeField("原始代码", r.original));
+    detail.hidden = false;
+    detail.classList.add("open");
+  }
+
+  var detailSource = document.getElementById("detailSource");
+
+  function renderSourceDetail(value) {
+    detailSource.textContent = "";
+    var box = document.createElement("div");
+    box.className = "source-block";
+    var h = document.createElement("h3");
+    var span = document.createElement("span");
+    span.textContent = "源网页地址";
+    h.appendChild(span);
+    var body = document.createElement("div");
+    body.className = "full-addr";
+    if (!value) {
+      var empty = document.createElement("span");
+      empty.className = "muted";
+      empty.textContent = "未填写";
+      body.appendChild(empty);
+    } else {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "secondary";
+      btn.textContent = "复制";
+      btn.addEventListener("click", function () { copyText(value, btn); });
+      h.appendChild(btn);
+      var href = sourceHref(value);
+      if (href) {
+        var a = document.createElement("a");
+        a.href = href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = value;
+        body.appendChild(a);
+      } else {
+        body.textContent = value;
+      }
+    }
+    box.appendChild(h);
+    box.appendChild(body);
+    detailSource.appendChild(box);
+  }
+
+  function setEditStatus(text, kind) {
+    var el = document.getElementById("editStatus");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function openEdit(r) {
+    currentDetailId = r.id;
+    detailEditing = true;
+    detailView.hidden = true;
+    detailEditBody.hidden = false;
+    detailEditBtn.style.display = "none";
+    detailTitle.textContent = "编辑：" + (r.name || "未命名 SVG");
+    detailEditBody.textContent = "";
+
+    var hint = document.createElement("p");
+    hint.className = "edit-hint";
+    hint.textContent = "正在修改已保存的记录，保存后会更新这一条，不会新增记录。单引号代码会根据原始代码自动重新生成。";
+    detailEditBody.appendChild(hint);
+
+    var grid = document.createElement("div");
+    grid.className = "edit-grid";
+    var left = document.createElement("div");
+    var right = document.createElement("div");
+
+    var nameLabel = document.createElement("label");
+    nameLabel.setAttribute("for", "editName");
+    nameLabel.textContent = "名称（可选，方便查阅）";
+    var nameEl = document.createElement("input");
+    nameEl.type = "text";
+    nameEl.id = "editName";
+    nameEl.value = r.name || "";
+    var srcLabel = document.createElement("label");
+    srcLabel.setAttribute("for", "editSourceUrl");
+    srcLabel.style.marginTop = "10px";
+    srcLabel.textContent = "源网页地址（可选，方便以后找到这条记录）";
+    var srcEl = document.createElement("input");
+    srcEl.type = "text";
+    srcEl.id = "editSourceUrl";
+    srcEl.setAttribute("inputmode", "url");
+    srcEl.autocomplete = "off";
+    srcEl.spellcheck = false;
+    srcEl.value = sourceText(r);
+    var codeLabel = document.createElement("label");
+    codeLabel.setAttribute("for", "editSvg");
+    codeLabel.style.marginTop = "10px";
+    codeLabel.textContent = "原始 SVG 代码";
+    var codeEl = document.createElement("textarea");
+    codeEl.id = "editSvg";
+    codeEl.spellcheck = false;
+    codeEl.value = r.original || "";
+    left.appendChild(nameLabel);
+    left.appendChild(nameEl);
+    left.appendChild(srcLabel);
+    left.appendChild(srcEl);
+    left.appendChild(codeLabel);
+    left.appendChild(codeEl);
+
+    var prevLabel = document.createElement("label");
+    prevLabel.textContent = "SVG 图像预览";
+    var prev = document.createElement("div");
+    prev.className = "preview";
+    prev.id = "editPreview";
+    renderPreview(prev, r.original);
+    right.appendChild(prevLabel);
+    right.appendChild(prev);
+    grid.appendChild(left);
+    grid.appendChild(right);
+    detailEditBody.appendChild(grid);
+
+    codeEl.addEventListener("input", function () {
+      renderPreview(prev, extractSvg(codeEl.value) || codeEl.value.trim());
+    });
+
+    var actions = document.createElement("div");
+    actions.className = "edit-actions";
+    var save = document.createElement("button");
+    save.type = "button";
+    save.id = "editSaveBtn";
+    save.textContent = "保存修改";
+    save.addEventListener("click", saveEdit);
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "secondary";
+    cancel.id = "editCancelBtn";
+    cancel.textContent = "取消";
+    cancel.addEventListener("click", cancelEdit);
+    var st = document.createElement("span");
+    st.id = "editStatus";
+    st.className = "status";
+    actions.appendChild(save);
+    actions.appendChild(cancel);
+    actions.appendChild(st);
+    detailEditBody.appendChild(actions);
+
+    detail.hidden = false;
+    detail.classList.add("open");
+    nameEl.focus();
+  }
+
+  function saveEdit() {
+    var r = findRecord(currentDetailId);
+    if (!r) { setEditStatus("找不到这条记录，可能已被删除。", "err"); return; }
+    var codeEl = document.getElementById("editSvg");
+    var original = extractSvg(codeEl.value);
+    if (!original) {
+      setEditStatus("请粘贴完整的 SVG 代码，需要包含 <svg> 和 </svg>。原有代码未改动。", "err");
+      return;
+    }
+    if (!svgDataUrl(original)) {
+      setEditStatus("这段代码无法作为 SVG 显示，请检查后再保存。原有代码未改动。", "err");
+      return;
+    }
+    var name = document.getElementById("editName").value.trim();
+    var sourceUrl = document.getElementById("editSourceUrl").value.trim();
+    var records = load();
+    var found = false;
+    var next = records.map(function (x) {
+      if (x.id !== currentDetailId) return x;
+      found = true;
+      var copy = {};
+      Object.keys(x).forEach(function (k) { copy[k] = x[k]; });
+      copy.id = x.id;
+      copy.name = name;
+      copy.sourceUrl = sourceUrl;
+      copy.original = original;
+      copy.singleQuoted = toSingleQuotes(original);
+      copy.updatedAt = new Date().toISOString();
+      return copy;
+    });
+    if (!found) { setEditStatus("找不到这条记录，可能已被删除。", "err"); return; }
+    try {
+      saveAll(next);
+    } catch (e) {
+      setEditStatus("保存失败，浏览器本地存储可能已满或被禁用。", "err");
+      return;
+    }
+    renderList();
+    var fresh = findRecord(currentDetailId);
+    if (fresh) openDetail(fresh); else closeDetail();
+    setStatus("已保存修改。", "ok");
+  }
+
+  function cancelEdit() {
+    var r = findRecord(currentDetailId);
+    detailEditing = false;
+    if (r) openDetail(r); else closeDetail();
+  }
+
+  function closeDetail() {
+    detailEditing = false;
+    detail.classList.remove("open");
+    detail.hidden = true;
+    currentDetailId = null;
+  }
+
+  document.getElementById("detailClose").addEventListener("click", closeDetail);
+  detailEditBtn.addEventListener("click", function () {
+    var r = findRecord(currentDetailId);
+    if (r) openEdit(r);
+  });
+  detail.addEventListener("click", function (e) {
+    if (e.target !== detail) return;
+    if (detailEditing) cancelEdit(); else closeDetail();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (detailEditing) cancelEdit(); else closeDetail();
+  });
+
+  function renderList() {
+    var q = searchEl.value.trim().toLowerCase();
+    var records = load();
+    var shown = records.filter(function (r) {
+      if (!q) return true;
+      return [r.name, r.sourceUrl, r.original, r.singleQuoted].join("\n").toLowerCase().indexOf(q) >= 0;
+    });
+    countEl.textContent = "共 " + records.length + " 条" + (q ? "，显示 " + shown.length + " 条" : "");
+    listEl.textContent = "";
+    if (!shown.length) {
+      var empty = document.createElement("div");
+      empty.className = "empty-list";
+      empty.textContent = records.length ? "没有符合搜索的记录" : "还没有保存的 SVG";
+      listEl.appendChild(empty);
+      return;
+    }
+    var table = document.createElement("table");
+    table.className = "records";
+    var thead = document.createElement("thead");
+    var hr = document.createElement("tr");
+    ["SVG 图像", "源网页地址", "单引号代码", "原始代码", ""].forEach(function (label) {
+      var th = document.createElement("th");
+      th.textContent = label;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    shown.forEach(function (r) {
+      var tr = document.createElement("tr");
+      tr.tabIndex = 0;
+      function fromControl(e) {
+        var node = e.target;
+        while (node && node !== tr) {
+          if (node.tagName === "A" || node.tagName === "BUTTON") return true;
+          node = node.parentNode;
+        }
+        return false;
+      }
+      tr.addEventListener("click", function (e) {
+        if (fromControl(e)) return;
+        openDetail(r);
+      });
+      tr.addEventListener("keydown", function (e) {
+        if (fromControl(e)) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDetail(r);
+        }
+      });
+
+      var tdImg = document.createElement("td");
+      var thumb = document.createElement("div");
+      thumb.className = "thumb";
+      renderPreview(thumb, r.original);
+      tdImg.appendChild(thumb);
+      if (r.name) {
+        var cap = document.createElement("div");
+        cap.className = "time";
+        cap.textContent = r.name;
+        tdImg.appendChild(cap);
+      }
+
+      function codeCell(code) {
+        var td = document.createElement("td");
+        var wrap = document.createElement("div");
+        wrap.className = "code-cell";
+        var sn = document.createElement("span");
+        sn.className = "snippet";
+        sn.textContent = snippet(code);
+        sn.title = "点击查看详情";
+        var copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "secondary";
+        copy.textContent = "复制";
+        copy.addEventListener("click", function (e) {
+          e.stopPropagation();
+          copyText(code, copy);
+        });
+        wrap.appendChild(sn);
+        wrap.appendChild(copy);
+        td.appendChild(wrap);
+        return td;
+      }
+
+      var tdSource = document.createElement("td");
+      tdSource.appendChild(addressNode(sourceText(r)));
+
+      var tdSingle = codeCell(r.singleQuoted);
+      var tdOrig = codeCell(r.original);
+
+      var tdOps = document.createElement("td");
+      var ops = document.createElement("div");
+      ops.className = "row-ops";
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "secondary edit-record";
+      editBtn.textContent = "编辑";
+      editBtn.title = "修改这条记录的名称、源网页地址和 SVG 代码";
+      editBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openDetail(r, true);
+      });
+      ops.appendChild(editBtn);
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "danger";
+      del.textContent = "删除";
+      del.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (!confirm("删除这条记录？")) return;
+        saveAll(load().filter(function (x) { return x.id !== r.id; }));
+        renderList();
+      });
+      ops.appendChild(del);
+      tdOps.appendChild(ops);
+
+      tr.appendChild(tdImg);
+      tr.appendChild(tdSource);
+      tr.appendChild(tdSingle);
+      tr.appendChild(tdOrig);
+      tr.appendChild(tdOps);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    listEl.appendChild(table);
+  }
+
+  function addressNode(value) {
+    if (!value) {
+      var empty = document.createElement("span");
+      empty.className = "addr muted";
+      empty.textContent = "—";
+      return empty;
+    }
+    var href = sourceHref(value);
+    var node;
+    if (href) {
+      node = document.createElement("a");
+      node.className = "addr";
+      node.href = href;
+      node.target = "_blank";
+      node.rel = "noopener noreferrer";
+      node.textContent = value;
+      node.title = "在新标签页打开：" + value;
+      node.addEventListener("click", function (e) { e.stopPropagation(); });
+    } else {
+      node = document.createElement("span");
+      node.className = "addr";
+      node.textContent = value;
+      node.title = value;
+    }
+    return node;
+  }
+
+  function codeField(label, code) {
+    var box = document.createElement("div");
+    box.className = "field";
+    var h = document.createElement("h3");
+    var span = document.createElement("span");
+    span.textContent = label;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "secondary";
+    btn.textContent = "复制";
+    btn.addEventListener("click", function () { copyText(code, btn); });
+    h.appendChild(span);
+    h.appendChild(btn);
+    var pre = document.createElement("pre");
+    pre.textContent = code;
+    box.appendChild(h);
+    box.appendChild(pre);
+    return box;
+  }
+
+  input.addEventListener("input", function () {
+    renderPreview(livePreview, extractSvg(input.value) || input.value.trim());
+  });
+
+  document.getElementById("saveBtn").addEventListener("click", function () {
+    var original = extractSvg(input.value);
+    if (!original) {
+      setStatus("请粘贴完整的 SVG 代码，需要包含 <svg> 和 </svg>。", "err");
+      return;
+    }
+    if (!svgDataUrl(original)) {
+      setStatus("这段代码无法作为 SVG 显示，请检查后再保存。", "err");
+      return;
+    }
+    var records = load();
+    records.unshift({
+      id: String(Date.now()) + "-" + Math.random().toString(16).slice(2),
+      name: nameInput.value.trim(),
+      sourceUrl: sourceInput.value.trim(),
+      original: original,
+      singleQuoted: toSingleQuotes(original),
+      savedAt: new Date().toISOString()
+    });
+    try {
+      saveAll(records);
+    } catch (e) {
+      setStatus("保存失败，浏览器本地存储可能已满或被禁用。", "err");
+      return;
+    }
+    setStatus("已保存。", "ok");
+    renderList();
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", function () {
+    input.value = "";
+    nameInput.value = "";
+    sourceInput.value = "";
+    renderPreview(livePreview, "");
+    setStatus("");
+  });
+
+  searchEl.addEventListener("input", renderList);
+
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(load(), null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "svg-library.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("importBtn").addEventListener("click", function () {
+    document.getElementById("importFile").click();
+  });
+
+  document.getElementById("importFile").addEventListener("change", function (ev) {
+    var file = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result || ""));
+        if (!Array.isArray(data)) throw new Error("bad");
+        var cleaned = data.filter(function (r) {
+          return r && typeof r.original === "string" && extractSvg(r.original);
+        }).map(function (r) {
+          var original = extractSvg(r.original);
+          return {
+            id: r.id || (String(Date.now()) + "-" + Math.random().toString(16).slice(2)),
+            name: typeof r.name === "string" ? r.name : "",
+            sourceUrl: typeof r.sourceUrl === "string" ? r.sourceUrl.trim() : "",
+            original: original,
+            singleQuoted: toSingleQuotes(original),
+            savedAt: r.savedAt || new Date().toISOString()
+          };
+        });
+        var existing = load();
+        var ids = {};
+        existing.forEach(function (r) { ids[r.id] = true; });
+        cleaned.forEach(function (r) {
+          if (!ids[r.id]) existing.push(r);
+        });
+        saveAll(existing);
+        renderList();
+        setStatus("已导入 " + cleaned.length + " 条。", "ok");
+      } catch (e) {
+        setStatus("导入失败，请选择本工具导出的备份文件。", "err");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  renderList();
+})();
+</script>
+</body>
+</html>
