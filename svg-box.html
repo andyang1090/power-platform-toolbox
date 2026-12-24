@@ -543,6 +543,9 @@
   </div>
 </div>
 
+<section style="max-width:1200px;margin:16px auto;padding:16px;border:1px solid #d6d9e3;border-radius:10px;background:white"><strong>Supabase 云端代码库</strong><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><input id="cloudEmail" type="email" placeholder="邮箱" aria-label="邮箱" autocomplete="email" style="max-width:260px"><input id="cloudPassword" type="password" placeholder="密码" aria-label="密码" autocomplete="current-password" style="max-width:200px"><button id="cloudLogin" type="button">登录</button><button id="cloudRegister" type="button" class="secondary">注册</button><button id="cloudRefresh" type="button" class="secondary" hidden>刷新云端</button><button id="cloudMigrate" type="button" class="secondary" hidden>迁移本地记录</button><button id="cloudLogout" type="button" class="secondary" hidden>退出</button></div><p id="cloudStatus" role="status">本地模式，数据不会自动上传。</p></section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="svg-cloud.js"></script>
 <script type="application/json" id="library-data">[]</script>
 <script>
 (function () {
@@ -571,7 +574,7 @@
     }
   }
 
-  function load() {
+  function loadLocal() {
     var base = embedded();
     try {
       var raw = localStorage.getItem(KEY);
@@ -590,7 +593,9 @@
     }
   }
 
-  function saveAll(records) {
+  function load(){return window.svgCloud && window.svgCloud.signedIn() ? window.svgCloud.records() : loadLocal();}
+  async function saveAll(records) {
+    if(window.svgCloud && window.svgCloud.signedIn()){await window.svgCloud.save(records);return;}
     localStorage.setItem(KEY, JSON.stringify(records));
   }
 
@@ -892,7 +897,7 @@
     nameEl.focus();
   }
 
-  function saveEdit() {
+  async function saveEdit() {
     var r = findRecord(currentDetailId);
     if (!r) { setEditStatus("找不到这条记录，可能已被删除。", "err"); return; }
     var codeEl = document.getElementById("editSvg");
@@ -924,9 +929,9 @@
     });
     if (!found) { setEditStatus("找不到这条记录，可能已被删除。", "err"); return; }
     try {
-      saveAll(next);
+      await saveAll(next);
     } catch (e) {
-      setEditStatus("保存失败，浏览器本地存储可能已满或被禁用。", "err");
+      setEditStatus("保存未确认："+e.message, "err");
       return;
     }
     renderList();
@@ -1070,11 +1075,10 @@
       del.type = "button";
       del.className = "danger";
       del.textContent = "删除";
-      del.addEventListener("click", function (e) {
+      del.addEventListener("click", async function (e) {
         e.stopPropagation();
         if (!confirm("删除这条记录？")) return;
-        saveAll(load().filter(function (x) { return x.id !== r.id; }));
-        renderList();
+        try { await saveAll(load().filter(function (x) { return x.id !== r.id; })); renderList(); setStatus("已删除。","ok"); } catch(e) {setStatus("删除未确认："+e.message,"err");}
       });
       ops.appendChild(del);
       tdOps.appendChild(ops);
@@ -1141,7 +1145,7 @@
     renderPreview(livePreview, extractSvg(input.value) || input.value.trim());
   });
 
-  document.getElementById("saveBtn").addEventListener("click", function () {
+  document.getElementById("saveBtn").addEventListener("click", async function () {
     var original = extractSvg(input.value);
     if (!original) {
       setStatus("请粘贴完整的 SVG 代码，需要包含 <svg> 和 </svg>。", "err");
@@ -1161,9 +1165,9 @@
       savedAt: new Date().toISOString()
     });
     try {
-      saveAll(records);
+      await saveAll(records);
     } catch (e) {
-      setStatus("保存失败，浏览器本地存储可能已满或被禁用。", "err");
+      setStatus("保存未确认："+e.message, "err");
       return;
     }
     setStatus("已保存。", "ok");
@@ -1198,7 +1202,7 @@
     ev.target.value = "";
     if (!file) return;
     var reader = new FileReader();
-    reader.onload = function () {
+    reader.onload = async function () {
       try {
         var data = JSON.parse(String(reader.result || ""));
         if (!Array.isArray(data)) throw new Error("bad");
@@ -1221,17 +1225,18 @@
         cleaned.forEach(function (r) {
           if (!ids[r.id]) existing.push(r);
         });
-        saveAll(existing);
+        await saveAll(existing);
         renderList();
         setStatus("已导入 " + cleaned.length + " 条。", "ok");
       } catch (e) {
-        setStatus("导入失败，请选择本工具导出的备份文件。", "err");
+        setStatus("导入未确认："+e.message, "err");
       }
     };
     reader.readAsText(file);
   });
 
   renderList();
+  if(window.svgCloud)window.svgCloud.init({local:loadLocal,render:renderList,close:closeDetail,valid:function(r){return typeof r.original==="string"&&!!svgDataUrl(r.original);}});
 })();
 </script>
 </body>
